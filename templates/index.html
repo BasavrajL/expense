@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EstiMate — Bengaluru House Price Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#09090f;--surface:#111118;--card:#161622;--border:#252535;
+  --accent:#e8c97e;--accent2:#b87ecf;--text:#eeecf0;--muted:#6a6a8a;
+  --success:#5cf0a0;--radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% -5%,rgba(232,201,126,.13) 0%,transparent 55%),
+    radial-gradient(ellipse 55% 45% at 90% 105%,rgba(184,126,207,.11) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 40% at 55% 50%,rgba(92,240,160,.04) 0%,transparent 60%);
+}
+.wrapper{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:52px 20px 90px}
+ 
+/* header */
+header{text-align:center;margin-bottom:48px}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
+.logo-box{
+  width:46px;height:46px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:grid;place-items:center;font-size:22px;
+  box-shadow:0 0 32px rgba(232,201,126,.3);
+}
+h1{
+  font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1.5px;
+  background:linear-gradient(120deg,var(--accent) 20%,var(--accent2) 80%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.tagline{color:var(--muted);font-size:.9rem;font-weight:300;margin-top:6px;letter-spacing:.5px}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;margin-top:14px;
+  background:rgba(92,240,160,.08);border:1px solid rgba(92,240,160,.2);
+  color:var(--success);font-size:.72rem;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;
+  padding:5px 12px;border-radius:100px;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+ 
+/* card */
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:22px;
+  padding:40px 44px;box-shadow:0 32px 100px rgba(0,0,0,.55);
+}
+@media(max-width:580px){.card{padding:24px 18px}}
+ 
+/* section label */
+.sec{
+  font-size:.68rem;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--accent);margin:28px 0 18px;display:flex;align-items:center;gap:10px;
+}
+.sec:first-child{margin-top:0}
+.sec::after{content:'';flex:1;height:1px;background:var(--border)}
+ 
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+label{font-size:.76rem;font-weight:500;color:var(--muted);letter-spacing:.3px}
+ 
+/* inputs & selects */
+input,select{
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;
+  padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;appearance:none;
+}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,201,126,.1)}
+input::placeholder{color:var(--muted)}
+.sel-wrap{position:relative}
+.sel-wrap::after{
+  content:'▾';position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  color:var(--muted);pointer-events:none;font-size:.8rem;
+}
+ 
+/* searchable location field */
+.autocomplete-wrap{position:relative}
+.ac-dropdown{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:100;
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  max-height:220px;overflow-y:auto;display:none;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+}
+.ac-dropdown.open{display:block}
+.ac-item{
+  padding:10px 14px;font-size:.88rem;cursor:pointer;transition:background .12s;
+}
+.ac-item:hover,.ac-item.active{background:rgba(232,201,126,.1);color:var(--accent)}
+ 
+/* steppers */
+.stepper{display:flex;align-items:center;border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.stepper button{
+  background:var(--surface);border:none;color:var(--text);
+  width:44px;height:46px;font-size:1.1rem;cursor:pointer;flex-shrink:0;transition:background .15s;
+}
+.stepper button:hover{background:var(--border)}
+.stepper input{
+  border:none;border-left:1px solid var(--border);border-right:1px solid var(--border);
+  border-radius:0;text-align:center;width:100%;padding:12px 4px;box-shadow:none;
+}
+.stepper input:focus{border-color:var(--border);box-shadow:none}
+ 
+/* predict btn */
+.btn{
+  width:100%;margin-top:28px;padding:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#08080f;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;
+  border:none;border-radius:13px;cursor:pointer;letter-spacing:.4px;
+  transition:opacity .2s,transform .15s,box-shadow .2s;
+}
+.btn:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 14px 36px rgba(232,201,126,.22)}
+.btn:active{transform:translateY(0)}
+.btn.loading{opacity:.55;pointer-events:none}
+ 
+/* result */
+#result{
+  margin-top:28px;border-radius:16px;padding:30px 36px;
+  background:linear-gradient(135deg,rgba(232,201,126,.07),rgba(184,126,207,.05));
+  border:1px solid rgba(232,201,126,.18);
+  display:none;
+}
+#result.show{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.r-label{font-size:.68rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.r-price{
+  font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,3.5rem);font-weight:900;line-height:1.1;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.r-crore{font-size:.88rem;color:var(--muted);margin-top:6px;font-style:italic}
+.r-meta{display:flex;gap:22px;margin-top:22px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--border)}
+.m-item{font-size:.78rem;color:var(--muted)}
+.m-item span{display:block;color:var(--text);font-weight:500;margin-top:3px;font-size:.85rem}
+ 
+/* error */
+.error{
+  margin-top:18px;padding:13px 18px;
+  background:rgba(240,80,80,.07);border:1px solid rgba(240,80,80,.22);
+  border-radius:10px;font-size:.85rem;color:#f08080;display:none;
+}
+.error.show{display:block}
+ 
+/* scrollbar */
+.ac-dropdown::-webkit-scrollbar{width:5px}
+.ac-dropdown::-webkit-scrollbar-track{background:transparent}
+.ac-dropdown::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="logo-row">
+      <div class="logo-box">🏡</div>
+      <h1>EstiMate</h1>
+    </div>
+    <p class="tagline">AI-powered house price prediction · Bengaluru</p>
+    <div class="badge"><span class="dot"></span> Trained on 13,320 real listings</div>
+  </header>
+ 
+  <div class="card">
+ 
+    <!-- Section 1 -->
+    <div class="sec">Location &amp; Type</div>
+    <div class="grid">
+ 
+      <div class="field">
+        <label>Area Type</label>
+        <div class="sel-wrap">
+          <select id="area_type">
+            {% for a in area_types %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label>Location <small style="color:var(--muted)">(type to search)</small></label>
+        <div class="autocomplete-wrap" id="locWrap">
+          <input type="text" id="locationInput" placeholder="e.g. Whitefield" autocomplete="off"/>
+          <input type="hidden" id="location"/>
+          <div class="ac-dropdown" id="locDropdown"></div>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label>Availability</label>
+        <div class="sel-wrap">
+          <select id="availability">
+            {% for av in availabilities %}<option value="{{ av }}">{{ av }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+ 
+    </div>
+ 
+    <!-- Section 2 -->
+    <div class="sec">Property Details</div>
+    <div class="grid">
+ 
+      <div class="field">
+        <label>Size / BHK</label>
+        <div class="sel-wrap">
+          <select id="size">
+            {% for s in sizes %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label>Society / Project</label>
+        <div class="sel-wrap">
+          <select id="society">
+            {% for soc in societies %}<option value="{{ soc }}">{{ soc }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label>Total Area (sq ft)</label>
+        <input type="number" id="total_sqft" placeholder="e.g. 1200" min="100" max="50000"/>
+      </div>
+ 
+      <div class="field">
+        <label>Bathrooms</label>
+        <div class="stepper">
+          <button type="button" onclick="step('bath',-1)">−</button>
+          <input type="number" id="bath" value="2" min="1" max="10" readonly/>
+          <button type="button" onclick="step('bath',1)">+</button>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label>Balconies</label>
+        <div class="stepper">
+          <button type="button" onclick="step('balcony',-1)">−</button>
+          <input type="number" id="balcony" value="1" min="0" max="6" readonly/>
+          <button type="button" onclick="step('balcony',1)">+</button>
+        </div>
+      </div>
+ 
+    </div>
+ 
+    <button class="btn" id="predictBtn" onclick="predict()">✦ &nbsp;Predict Price</button>
+ 
+    <div class="error" id="errBox"></div>
+ 
+    <div id="result">
+      <div class="r-label">Estimated Market Price</div>
+      <div class="r-price" id="rPrice">—</div>
+      <div class="r-crore" id="rCrore"></div>
+      <div class="r-meta" id="rMeta"></div>
+    </div>
+ 
+  </div>
+</div>
+ 
+<script>
+// ── Location autocomplete ─────────────────────────────────────────────────
+const LOCATIONS = {{ locations | tojson }};
+const locInput  = document.getElementById('locationInput');
+const locHidden = document.getElementById('location');
+const locDrop   = document.getElementById('locDropdown');
+let activeIdx   = -1;
+ 
+locInput.addEventListener('input', () => {
+  const q = locInput.value.trim().toLowerCase();
+  locHidden.value = '';
+  if(!q){ closeDrop(); return; }
+  const matches = LOCATIONS.filter(l => l.toLowerCase().includes(q)).slice(0, 40);
+  if(!matches.length){ closeDrop(); return; }
+  locDrop.innerHTML = matches.map((m,i) =>
+    `<div class="ac-item" data-val="${m}" onclick="pickLoc('${m.replace(/'/g,"\\'")}')"> ${m}</div>`
+  ).join('');
+  locDrop.classList.add('open');
+  activeIdx = -1;
+});
+ 
+locInput.addEventListener('keydown', e => {
+  const items = locDrop.querySelectorAll('.ac-item');
+  if(e.key==='ArrowDown'){activeIdx=Math.min(activeIdx+1,items.length-1);highlight(items);}
+  else if(e.key==='ArrowUp'){activeIdx=Math.max(activeIdx-1,0);highlight(items);}
+  else if(e.key==='Enter'&&activeIdx>=0){pickLoc(items[activeIdx].dataset.val);}
+  else if(e.key==='Escape'){closeDrop();}
+});
+ 
+document.addEventListener('click', e => {
+  if(!document.getElementById('locWrap').contains(e.target)) closeDrop();
+});
+ 
+function highlight(items){
+  items.forEach((el,i) => el.classList.toggle('active', i===activeIdx));
+  if(activeIdx>=0) items[activeIdx].scrollIntoView({block:'nearest'});
+}
+function pickLoc(val){
+  locInput.value = val;
+  locHidden.value = val;
+  closeDrop();
+}
+function closeDrop(){ locDrop.classList.remove('open'); activeIdx=-1; }
+ 
+// ── Stepper ───────────────────────────────────────────────────────────────
+function step(id, d){
+  const el = document.getElementById(id);
+  el.value = Math.min(parseInt(el.max), Math.max(parseInt(el.min), parseInt(el.value)+d));
+}
+ 
+// ── Predict ───────────────────────────────────────────────────────────────
+async function predict(){
+  const btn = document.getElementById('predictBtn');
+  const errBox = document.getElementById('errBox');
+  const resultEl = document.getElementById('result');
+  errBox.classList.remove('show');
+  resultEl.classList.remove('show');
+ 
+  const sqft = parseFloat(document.getElementById('total_sqft').value);
+  if(!sqft || sqft < 100){ showErr('Please enter a valid total area (min 100 sq ft).'); return; }
+  if(!locHidden.value){ showErr('Please select a location from the dropdown.'); return; }
+ 
+  btn.textContent = '⏳  Calculating…';
+  btn.classList.add('loading');
+ 
+  const payload = {
+    area_type:    document.getElementById('area_type').value,
+    availability: document.getElementById('availability').value,
+    location:     locHidden.value,
+    size:         document.getElementById('size').value,
+    society:      document.getElementById('society').value,
+    total_sqft:   sqft,
+    bath:         parseInt(document.getElementById('bath').value),
+    balcony:      parseInt(document.getElementById('balcony').value),
+  };
+ 
+  try{
+    const res  = await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await res.json();
+    if(data.success) showResult(data.price, payload);
+    else showErr(data.error || 'Prediction failed.');
+  } catch(e){
+    showErr('Cannot reach server. Make sure Flask is running.');
+  } finally {
+    btn.textContent = '✦  Predict Price';
+    btn.classList.remove('loading');
+  }
+}
+ 
+function showResult(lakh, p){
+  const target = lakh;
+  let cur = 0;
+  const steps = 55, dur = 900, inc = target/steps;
+  const timer = setInterval(()=>{
+    cur = Math.min(cur+inc, target);
+    document.getElementById('rPrice').textContent = '₹ '+cur.toFixed(2)+' L';
+    if(cur>=target) clearInterval(timer);
+  }, dur/steps);
+ 
+  document.getElementById('rCrore').textContent =
+    lakh >= 100 ? `≈ ₹ ${(lakh/100).toFixed(2)} Crore` : `≈ ₹ ${Math.round(lakh*100000).toLocaleString('en-IN')}`;
+ 
+  const ppsqft = Math.round((lakh*100000)/p.total_sqft).toLocaleString('en-IN');
+  document.getElementById('rMeta').innerHTML = `
+    <div class="m-item">Location <span>${p.location}</span></div>
+    <div class="m-item">Configuration <span>${p.size} · ${p.bath} Bath · ${p.balcony} Balcony</span></div>
+    <div class="m-item">Area <span>${p.total_sqft} sq ft</span></div>
+    <div class="m-item">Price / sq ft <span>₹ ${ppsqft}</span></div>
+    <div class="m-item">Area Type <span>${p.area_type}</span></div>
+  `;
+  document.getElementById('result').classList.add('show');
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+ 
+function showErr(msg){
+  const b = document.getElementById('errBox');
+  b.textContent = '⚠ '+msg;
+  b.classList.add('show');
+}
+</script>
+</body>
+</html>
